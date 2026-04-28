@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FracVerse ⚡ - Conquista las Fracciones</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap');
+        :root {
+            --neon-cyan: #00f0ff; --neon-pink: #ff00de; --neon-green: #00ff88;
+            --neon-yellow: #ffee00; --neon-orange: #ff6a00; --neon-red: #ff0044;
+            --dark-bg: #0a0a1a; --card-bg: rgba(15, 15, 40, 0.85);
+            --glass: rgba(255, 255, 255, 0.05); --glass-border: rgba(255, 255, 255, 0.1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Rajdhani', sans-serif; background: var(--dark-bg); min-height: 100vh; overflow-x: hidden; color: #e0e0ff; }
+        .bg-animation { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; overflow: hidden; }
+        .bg-animation .grid-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px); background-size: 50px 50px; animation: gridMove 20s linear infinite; }
+        @keyframes gridMove { 0% { transform: perspective(500px) rotateX(0deg); } 100% { transform: perspective(500px) rotateX(2deg); } }
+        .floating-orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.3; animation: floatOrb 15s ease-in-out infinite; }
+        .orb1 { width: 300px; height: 300px; background: var(--neon-cyan); top: 10%; left: 10%; animation-delay: 0s; }
+        .orb2 { width: 250px; height: 250px; background: var(--neon-pink); top: 60%; right: 10%; animation-delay: -5s; }
+        .orb3 { width: 200px; height: 200px; background: var(--neon-green); bottom: 10%; left: 40%; animation-delay: -10s; }
+        .orb4 { width: 180px; height: 180px; background: var(--neon-yellow); top: 30%; right: 30%; animation-delay: -7s; }
+        @keyframes floatOrb { 0%, 100% { transform: translate(0, 0) scale(1); } 25% { transform: translate(50px, -30px) scale(1.1); } 50% { transform: translate(-20px, 50px) scale(0.9); } 75% { transform: translate(30px, 20px) scale(1.05); } }
+        .particle { position: absolute; width: 2px; height: 2px; background: var(--neon-cyan); border-radius: 50%; animation: particleFloat linear infinite; }
+        @keyframes particleFloat { 0% { transform: translateY(100vh) scale(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-10vh) scale(1); opacity: 0; } }
+        .app-container { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 20px; min-height: 100vh; }
+        .header { text-align: center; padding: 20px 0; position: relative; }
+        .logo { font-family: 'Orbitron', sans-serif; font-size: 2.8em; font-weight: 900; background: linear-gradient(135deg, var(--neon-cyan), var(--neon-pink), var(--neon-cyan)); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: logoShine 3s linear infinite; letter-spacing: 3px; }
+        @keyframes logoShine { 0% { background-position: 0% center; } 100% { background-position: 200% center; } }
+        .logo .bolt { -webkit-text-fill-color: var(--neon-yellow); filter: drop-shadow(0 0 10px rgba(255, 238, 0, 0.8)); animation: boltPulse 1.5s ease-in-out infinite; }
+        @keyframes boltPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+        .subtitle { font-family: 'Rajdhani', sans-serif; font-size: 1.1em; color: rgba(255, 255, 255, 0.5); letter-spacing: 5px; text-transform: uppercase; margin-top: 5px; }
+        .teacher-badge { margin-top: 10px; font-family: 'Rajdhani', sans-serif; font-size: 0.95em; color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.08); display: inline-flex; align-items: center; gap: 8px; padding: 6px 18px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        .stats-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
+        .stat-card { background: var(--card-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 12px 20px; display: flex; align-items: center; gap: 10px; backdrop-filter: blur(10px); transition: all 0.3s ease; flex: 1; min-width: 140px; justify-content: center; }
+        .stat-card:hover { border-color: var(--neon-cyan); box-shadow: 0 0 20px rgba(0, 240, 255, 0.1); transform: translateY(-2px); }
+        .stat-icon { font-size: 1.5em; }
+        .stat-info { display: flex; flex-direction: column; }
+        .stat-label { font-size: 0.7em; text-transform: uppercase; letter-spacing: 2px; color: rgba(255, 255, 255, 0.4); }
+        .stat-value { font-family: 'Orbitron', sans-serif; font-size: 1.3em; font-weight: 700; color: var(--neon-cyan); }
+        .stat-card.streak .stat-value { color: var(--neon-orange); }
+        .stat-card.level .stat-value { color: var(--neon-pink); }
+        .stat-card.score .stat-value { color: var(--neon-green); }
+        .level-progress-container { margin: 15px 0; background: var(--card-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 15px 20px; backdrop-filter: blur(10px); }
+        .level-progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .level-text { font-family: 'Orbitron', sans-serif; font-size: 0.85em; color: var(--neon-pink); }
+        .xp-text { font-family: 'Share Tech Mono', monospace; font-size: 0.8em; color: rgba(255, 255, 255, 0.5); }
+        .xp-bar { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.05); border-radius: 10px; overflow: hidden; position: relative; }
+        .xp-fill { height: 100%; background: linear-gradient(90deg, var(--neon-pink), var(--neon-cyan)); border-radius: 10px; transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
+        .xp-fill::after { content: ''; position: absolute; right: 0; top: 0; width: 20px; height: 100%; background: rgba(255, 255, 255, 0.4); border-radius: 10px; filter: blur(3px); }
+        .badges-container { display: flex; gap: 8px; margin: 15px 0; flex-wrap: wrap; justify-content: center; }
+        .badge { width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.3em; background: rgba(255, 255, 255, 0.03); border: 2px solid rgba(255, 255, 255, 0.1); transition: all 0.5s ease; position: relative; filter: grayscale(1) brightness(0.3); }
+        .badge.unlocked { filter: none; animation: badgeUnlock 0.6s ease-out; border-color: var(--neon-yellow); box-shadow: 0 0 15px rgba(255, 238, 0, 0.3); }
+        @keyframes badgeUnlock { 0% { transform: scale(0) rotate(-180deg); } 60% { transform: scale(1.3) rotate(10deg); } 100% { transform: scale(1) rotate(0deg); } }
+        .badge-tooltip { position: absolute; bottom: -30px; left: 50%; transform: translateX(-50%); font-size: 0.55em; white-space: nowrap; background: rgba(0, 0, 0, 0.8); padding: 3px 8px; border-radius: 5px; opacity: 0; transition: opacity 0.3s; pointer-events: none; font-family: 'Rajdhani', sans-serif; }
+        .badge:hover .badge-tooltip { opacity: 1; }
+        .game-card { background: var(--card-bg); border: 1px solid var(--glass-border); border-radius: 24px; padding: 30px; backdrop-filter: blur(15px); margin: 20px 0; position: relative; overflow: hidden; }
+        .game-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink), var(--neon-green)); }
+        .question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .question-number { font-family: 'Orbitron', sans-serif; font-size: 0.85em; color: var(--neon-cyan); background: rgba(0, 240, 255, 0.1); padding: 5px 15px; border-radius: 20px; border: 1px solid rgba(0, 240, 255, 0.2); }
+        .timer-display { font-family: 'Orbitron', sans-serif; font-size: 1.1em; display: flex; align-items: center; gap: 8px; }
+        .timer-display.warning { color: var(--neon-orange); animation: timerPulse 0.5s ease-in-out infinite; }
+        .timer-display.danger { color: var(--neon-red); animation: timerPulse 0.3s ease-in-out infinite; }
+        @keyframes timerPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .timer-bar { width: 100%; height: 4px; background: rgba(255, 255, 255, 0.05); border-radius: 10px; margin-bottom: 25px; overflow: hidden; }
+        .timer-bar-fill { height: 100%; background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan)); border-radius: 10px; transition: width 0.1s linear, background 0.3s; }
+        .timer-bar-fill.warning { background: linear-gradient(90deg, var(--neon-orange), var(--neon-yellow)); }
+        .timer-bar-fill.danger { background: linear-gradient(90deg, var(--neon-red), var(--neon-orange)); }
+        .instruction { text-align: center; font-size: 1em; color: rgba(255, 255, 255, 0.6); margin-bottom: 20px; padding: 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.02); border: 1px dashed rgba(255, 255, 255, 0.1); }
+        .instruction .highlight { color: var(--neon-yellow); font-weight: 600; }
+        .expression-container { text-align: center; margin: 30px 0; position: relative; }
+        .expression { display: inline-flex; align-items: center; gap: 15px; font-family: 'Orbitron', sans-serif; font-size: 2em; font-weight: 700; padding: 20px 40px; background: rgba(0, 0, 0, 0.3); border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.08); position: relative; }
+        .fraction-display { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; vertical-align: middle; }
+        .fraction-display .num { font-size: 0.7em; color: var(--neon-cyan); }
+        .fraction-display .frac-line { width: 100%; height: 2px; background: var(--neon-cyan); border-radius: 1px; }
+        .fraction-display .den { font-size: 0.7em; color: var(--neon-cyan); }
+        .operator { color: var(--neon-pink); font-size: 1.2em; text-shadow: 0 0 15px rgba(255, 0, 222, 0.5); }
+        .decimal-value { color: var(--neon-green); text-shadow: 0 0 15px rgba(0, 255, 136, 0.5); }
+        .equals-sign { color: var(--neon-yellow); font-size: 1.2em; }
+        .question-mark { color: rgba(255, 255, 255, 0.3); font-size: 1.5em; animation: questionPulse 2s ease-in-out infinite; }
+        @keyframes questionPulse { 0%, 100% { opacity: 0.3; transform: scale(1); } 50% { opacity: 0.6; transform: scale(1.1); } }
+        .answer-section { margin-top: 30px; }
+        .answer-label { text-align: center; font-size: 0.9em; color: rgba(255, 255, 255, 0.5); margin-bottom: 15px; text-transform: uppercase; letter-spacing: 2px; }
+        .answer-inputs { display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 25px; }
+        .fraction-input-group { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
+        .fraction-input-group input { width: 80px; height: 45px; text-align: center; background: rgba(0, 0, 0, 0.4); border: 2px solid rgba(0, 240, 255, 0.2); border-radius: 12px; color: var(--neon-cyan); font-family: 'Orbitron', sans-serif; font-size: 1.3em; font-weight: 600; outline: none; transition: all 0.3s ease; }
+        .fraction-input-group input:focus { border-color: var(--neon-cyan); box-shadow: 0 0 20px rgba(0, 240, 255, 0.2); }
+        .fraction-input-group input::placeholder { color: rgba(255, 255, 255, 0.15); font-size: 0.8em; }
+        .fraction-input-group .input-line { width: 80px; height: 3px; background: var(--neon-cyan); border-radius: 2px; box-shadow: 0 0 10px rgba(0, 240, 255, 0.3); }
+        .decimal-input-wrapper { position: relative; display: inline-flex; align-items: center; }
+        .decimal-input-wrapper input { width: 150px; height: 50px; text-align: center; background: rgba(0, 0, 0, 0.4); border: 2px solid rgba(0, 255, 136, 0.2); border-radius: 12px; color: var(--neon-green); font-family: 'Orbitron', sans-serif; font-size: 1.3em; font-weight: 600; outline: none; transition: all 0.3s ease; }
+        .decimal-input-wrapper input:focus { border-color: var(--neon-green); box-shadow: 0 0 20px rgba(0, 255, 136, 0.2); }
+        .decimal-input-wrapper input::placeholder { color: rgba(255, 255, 255, 0.15); font-size: 0.7em; }
+        .submit-btn { display: block; margin: 0 auto; padding: 14px 50px; font-family: 'Orbitron', sans-serif; font-size: 1em; font-weight: 700; color: var(--dark-bg); background: linear-gradient(135deg, var(--neon-cyan), var(--neon-green)); border: none; border-radius: 50px; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 3px; position: relative; overflow: hidden; }
+        .submit-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); transition: left 0.5s; }
+        .submit-btn:hover::before { left: 100%; }
+        .submit-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0, 240, 255, 0.3); }
+        .submit-btn:active { transform: translateY(0); }
+        .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .feedback-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+        .feedback-overlay.active { opacity: 1; pointer-events: auto; }
+        .feedback-overlay .backdrop { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(5px); }
+        .feedback-card { position: relative; background: var(--card-bg); border-radius: 24px; padding: 40px; text-align: center; max-width: 450px; width: 92%; backdrop-filter: blur(20px); animation: feedbackPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes feedbackPop { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .feedback-card.correct { border: 2px solid var(--neon-green); }
+        .feedback-card.incorrect { border: 2px solid var(--neon-red); }
+        .feedback-icon { font-size: 4em; margin-bottom: 15px; }
+        .feedback-card.correct .feedback-icon { animation: correctBounce 0.6s ease; }
+        .feedback-card.incorrect .feedback-icon { animation: incorrectShake 0.5s ease; }
+        @keyframes correctBounce { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.3); } 50% { transform: scale(0.9); } }
+        @keyframes incorrectShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-15px); } 40% { transform: translateX(15px); } 60% { transform: translateX(-10px); } 80% { transform: translateX(10px); } }
+        .feedback-title { font-family: 'Orbitron', sans-serif; font-size: 1.5em; font-weight: 700; margin-bottom: 10px; }
+        .feedback-card.correct .feedback-title { color: var(--neon-green); }
+        .feedback-card.incorrect .feedback-title { color: var(--neon-red); }
+        .feedback-detail { font-size: 1.1em; color: rgba(255, 255, 255, 0.6); margin-bottom: 8px; }
+        .feedback-answer { font-family: 'Orbitron', sans-serif; font-size: 1.3em; font-weight: 600; color: var(--neon-yellow); margin: 15px 0; padding: 10px; background: rgba(255, 238, 0, 0.05); border-radius: 12px; border: 1px solid rgba(255, 238, 0, 0.1); }
+        .explanation-box { display: none; margin: 15px 0; padding: 18px; background: rgba(255, 0, 68, 0.04); border: 1px dashed rgba(255, 0, 68, 0.25); border-radius: 12px; text-align: left; font-size: 0.95em; line-height: 1.7; color: rgba(255,255,255,0.85); }
+        .explanation-box strong { color: var(--neon-cyan); }
+        .feedback-points { font-family: 'Orbitron', sans-serif; font-size: 0.9em; color: var(--neon-cyan); margin-bottom: 20px; }
+        .next-btn { padding: 12px 40px; font-family: 'Orbitron', sans-serif; font-size: 0.9em; font-weight: 600; color: var(--dark-bg); background: linear-gradient(135deg, var(--neon-cyan), var(--neon-green)); border: none; border-radius: 50px; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 2px; }
+        .next-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(0, 240, 255, 0.3); }
+        .combo-display { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); font-family: 'Orbitron', sans-serif; font-size: 3em; font-weight: 900; color: var(--neon-yellow); text-shadow: 0 0 30px rgba(255, 238, 0, 0.8); z-index: 200; pointer-events: none; opacity: 0; transition: all 0.5s ease; }
+        .combo-display.show { opacity: 1; animation: comboFloat 1s ease-out forwards; }
+        @keyframes comboFloat { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; } 30% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; } 100% { transform: translate(-50%, -80%) scale(1); opacity: 0; } }
+        .welcome-screen { text-align: center; padding: 60px 20px; }
+        .welcome-screen h2 { font-family: 'Orbitron', sans-serif; font-size: 1.8em; margin-bottom: 15px; color: var(--neon-cyan); }
+        .welcome-screen p { font-size: 1.1em; color: rgba(255, 255, 255, 0.5); margin-bottom: 30px; line-height: 1.6; }
+        .welcome-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 30px 0; }
+        .feature-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 16px; padding: 20px; transition: all 0.3s ease; }
+        .feature-card:hover { border-color: var(--neon-cyan); transform: translateY(-3px); }
+        .feature-card .icon { font-size: 2em; margin-bottom: 10px; }
+        .feature-card h3 { font-family: 'Orbitron', sans-serif; font-size: 0.85em; color: var(--neon-cyan); margin-bottom: 5px; }
+        .feature-card p { font-size: 0.85em; color: rgba(255, 255, 255, 0.4); margin: 0; }
+        .start-btn { padding: 18px 60px; font-family: 'Orbitron', sans-serif; font-size: 1.2em; font-weight: 700; color: var(--dark-bg); background: linear-gradient(135deg, var(--neon-cyan), var(--neon-pink)); border: none; border-radius: 50px; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 3px; margin-top: 20px; position: relative; overflow: hidden; }
+        .start-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); transition: left 0.5s; }
+        .start-btn:hover::before { left: 100%; }
+        .start-btn:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 15px 40px rgba(0, 240, 255, 0.4); }
+        .end-screen { text-align: center; padding: 40px 20px; }
+        .end-screen h2 { font-family: 'Orbitron', sans-serif; font-size: 2em; margin-bottom: 10px; background: linear-gradient(135deg, var(--neon-cyan), var(--neon-green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .final-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin: 30px 0; }
+        .final-stat { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 16px; padding: 20px; }
+        .final-stat .value { font-family: 'Orbitron', sans-serif; font-size: 2em; font-weight: 700; color: var(--neon-cyan); }
+        .final-stat .label { font-size: 0.8em; color: rgba(255, 255, 255, 0.4); text-transform: uppercase; letter-spacing: 1px; }
+        .stars-container { margin: 20px 0; font-size: 3em; }
+        .star { opacity: 0.2; transition: all 0.5s ease; }
+        .star.earned { opacity: 1; animation: starEarn 0.5s ease-out; }
+        @keyframes starEarn { 0% { transform: scale(0) rotate(-180deg); } 60% { transform: scale(1.3) rotate(10deg); } 100% { transform: scale(1) rotate(0deg); } }
+        .restart-btn { padding: 16px 50px; font-family: 'Orbitron', sans-serif; font-size: 1em; font-weight: 700; color: var(--dark-bg); background: linear-gradient(135deg, var(--neon-pink), var(--neon-orange)); border: none; border-radius: 50px; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 2px; margin-top: 20px; }
+        .restart-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(255, 0, 222, 0.3); }
+        .confetti-piece { position: fixed; width: 10px; height: 10px; z-index: 300; pointer-events: none; }
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .correct-flash { animation: correctFlash 0.6s ease; }
+        @keyframes correctFlash { 0% { box-shadow: none; } 50% { box-shadow: 0 0 40px rgba(0, 255, 136, 0.5), inset 0 0 40px rgba(0, 255, 136, 0.1); } 100% { box-shadow: none; } }
+        .incorrect-flash { animation: incorrectFlash 0.6s ease; }
+        @keyframes incorrectFlash { 0%, 100% { box-shadow: none; } 25% { box-shadow: 0 0 40px rgba(255, 0, 68, 0.5), inset 0 0 40px rgba(255, 0, 68, 0.1); } 75% { box-shadow: 0 0 40px rgba(255, 0, 68, 0.3); } }
+        .difficulty-selector { display: flex; justify-content: center; gap: 10px; margin: 20px 0; }
+        .diff-btn { padding: 10px 25px; font-family: 'Orbitron', sans-serif; font-size: 0.75em; font-weight: 600; color: rgba(255, 255, 255, 0.5); background: var(--glass); border: 1px solid var(--glass-border); border-radius: 30px; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px; }
+        .diff-btn:hover { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+        .diff-btn.active { background: rgba(0, 240, 255, 0.1); border-color: var(--neon-cyan); color: var(--neon-cyan); box-shadow: 0 0 15px rgba(0, 240, 255, 0.2); }
+        .question-count-selector { display: flex; justify-content: center; gap: 10px; margin: 15px 0; }
+        .count-btn { padding: 8px 20px; font-family: 'Orbitron', sans-serif; font-size: 0.75em; font-weight: 600; color: rgba(255, 255, 255, 0.5); background: var(--glass); border: 1px solid var(--glass-border); border-radius: 30px; cursor: pointer; transition: all 0.3s ease; }
+        .count-btn:hover { border-color: var(--neon-pink); color: var(--neon-pink); }
+        .count-btn.active { background: rgba(255, 0, 222, 0.1); border-color: var(--neon-pink); color: var(--neon-pink); }
+        .hint-btn { background: none; border: 1px solid rgba(255, 238, 0, 0.3); color: var(--neon-yellow); font-family: 'Rajdhani', sans-serif; font-size: 0.85em; padding: 5px 15px; border-radius: 20px; cursor: pointer; transition: all 0.3s; margin-top: 10px; }
+        .hint-btn:hover { background: rgba(255, 238, 0, 0.1); box-shadow: 0 0 10px rgba(255, 238, 0, 0.2); }
+        .hint-text { color: rgba(255, 238, 0, 0.7); font-size: 0.9em; margin-top: 10px; text-align: center; display: none; padding: 8px 15px; background: rgba(255, 238, 0, 0.03); border-radius: 10px; border: 1px dashed rgba(255, 238, 0, 0.15); }
+        .hint-text.visible { display: block; animation: fadeIn 0.3s ease; }
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%; background: var(--neon-cyan); cursor: pointer; margin-top: -8px; box-shadow: 0 0 10px rgba(0, 240, 255, 0.5); }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; cursor: pointer; background: rgba(255,255,255,0.1); border-radius: 10px; }
+        @media (max-width: 600px) {
+            .logo { font-size: 1.8em; } .expression { font-size: 1.3em; padding: 15px 20px; }
+            .stats-bar { gap: 5px; } .stat-card { padding: 8px 12px; min-width: 100px; } .stat-value { font-size: 1em; }
+            .game-card { padding: 20px 15px; } .fraction-input-group input { width: 65px; height: 40px; font-size: 1.1em; }
+            .decimal-input-wrapper input { width: 120px; height: 45px; font-size: 1.1em; }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-animation"><div class="grid-overlay"></div><div class="floating-orb orb1"></div><div class="floating-orb orb2"></div><div class="floating-orb orb3"></div><div class="floating-orb orb4"></div></div>
+<div class="combo-display" id="comboDisplay"></div>
+<div class="feedback-overlay" id="feedbackOverlay"><div class="backdrop" onclick="closeFeedback()"></div><div class="feedback-card" id="feedbackCard"><div class="feedback-icon" id="feedbackIcon"></div><div class="feedback-title" id="feedbackTitle"></div><div class="feedback-detail" id="feedbackDetail"></div><div class="feedback-answer" id="feedbackAnswer"></div><div class="explanation-box" id="explanationBox"></div><div class="feedback-points" id="feedbackPoints"></div><button class="next-btn" id="nextBtn" onclick="nextQuestion()">CONTINUAR ▸</button></div></div>
+<div class="app-container">
+    <div class="header">
+        <div class="logo">FRAC<span class="bolt">⚡</span>VERSE</div>
+        <div class="subtitle">Conquista las Fracciones</div>
+        <div class="teacher-badge">👨‍🏫 Profesor Rivas C.</div>
+    </div>
+    <div class="screen active" id="welcomeScreen"><div class="welcome-screen">
+        <h2>🚀 ¿Estás listo para el desafío?</h2>
+        <p>Convierte fracciones a decimales y viceversa.<br>¡Resuelve operaciones y gana puntos!</p>
+        <div class="welcome-features">
+            <div class="feature-card"><div class="icon">🎯</div><h3>Misiones</h3><p>Resuelve operaciones combinadas</p></div>
+            <div class="feature-card"><div class="icon">⚡</div><h3>Racha</h3><p>Acumula aciertos consecutivos</p></div>
+            <div class="feature-card"><div class="icon">🏆</div><h3>Medallas</h3><p>Desbloquea logros especiales</p></div>
+            <div class="feature-card"><div class="icon">⏱️</div><h3>Velocidad</h3><p>Bonus por respuestas rápidas</p></div>
+        </div>
+        <div style="margin: 20px 0;"><p style="font-size: 0.9em; color: rgba(255,255,255,0.4); margin-bottom: 10px;">DIFICULTAD</p><div class="difficulty-selector"><button class="diff-btn active" data-diff="easy" onclick="setDifficulty('easy')">🟢 Fácil</button><button class="diff-btn" data-diff="medium" onclick="setDifficulty('medium')">🟡 Medio</button><button class="diff-btn" data-diff="hard" onclick="setDifficulty('hard')">🔴 Difícil</button></div></div>
+        <div style="margin: 15px 0;"><p style="font-size: 0.9em; color: rgba(255,255,255,0.4); margin-bottom: 10px;">NÚMERO DE PREGUNTAS</p><div class="question-count-selector"><button class="count-btn" data-count="5" onclick="setCount(5)">5</button><button class="count-btn active" data-count="10" onclick="setCount(10)">10</button><button class="count-btn" data-count="15" onclick="setCount(15)">15</button><button class="count-btn" data-count="20" onclick="setCount(20)">20</button></div></div>
+        <div style="margin: 15px 0;"><p style="font-size: 0.9em; color: rgba(255,255,255,0.4); margin-bottom: 10px;">TIEMPO POR PREGUNTA</p><input type="range" id="timeSlider" min="10" max="90" value="30" step="5" oninput="document.getElementById('timeValue').textContent = this.value + 's'"><div style="text-align: center; font-family: 'Orbitron'; color: var(--neon-cyan); font-size: 1.2em; margin-top: 5px;" id="timeValue">30s</div></div>
+        <button class="start-btn" onclick="startGame()">▶ INICIAR MISIÓN</button>
+    </div></div>
+    <div class="screen" id="gameScreen">
+        <div class="stats-bar">
+            <div class="stat-card score"><div class="stat-icon">💎</div><div class="stat-info"><span class="stat-label">Puntos</span><span class="stat-value" id="scoreValue">0</span></div></div>
+            <div class="stat-card streak"><div class="stat-icon">🔥</div><div class="stat-info"><span class="stat-label">Racha</span><span class="stat-value" id="streakValue">0</span></div></div>
+            <div class="stat-card level"><div class="stat-icon">⭐</div><div class="stat-info"><span class="stat-label">Nivel</span><span class="stat-value" id="levelValue">1</span></div></div>
+            <div class="stat-card"><div class="stat-icon">📝</div><div class="stat-info"><span class="stat-label">Pregunta</span><span class="stat-value" id="questionCounter">1/10</span></div></div>
+        </div>
+        <div class="level-progress-container"><div class="level-progress-header"><span class="level-text" id="levelText">NIVEL 1</span><span class="xp-text" id="xpText">0 / 50 XP</span></div><div class="xp-bar"><div class="xp-fill" id="xpFill" style="width: 0%"></div></div></div>
+        <div class="badges-container" id="badgesContainer">
+            <div class="badge" id="badge-first">🌟<div class="badge-tooltip">Primer Acierto</div></div>
+            <div class="badge" id="badge-streak3">🔥<div class="badge-tooltip">Racha x3</div></div>
+            <div class="badge" id="badge-streak5">💥<div class="badge-tooltip">Racha x5</div></div>
+            <div class="badge" id="badge-perfect">👑<div class="badge-tooltip">Perfecto</div></div>
+            <div class="badge" id="badge-speed">⚡<div class="badge-tooltip">Velocista</div></div>
+            <div class="badge" id="badge-master">🏆<div class="badge-tooltip">Maestro</div></div>
+            <div class="badge" id="badge-explorer">🚀<div class="badge-tooltip">Explorador</div></div>
+            <div class="badge" id="badge-genius">🧠<div class="badge-tooltip">Genio</div></div>
+        </div>
+        <div class="game-card" id="gameCard">
+            <div class="question-header"><span class="question-number" id="questionNumber">MISIÓN #1</span><div class="timer-display" id="timerDisplay"><span>⏱️</span><span id="timerValue">30</span></div></div>
+            <div class="timer-bar"><div class="timer-bar-fill" id="timerBarFill" style="width: 100%"></div></div>
+            <div class="instruction" id="instruction">Resuelve y expresa tu respuesta en <span class="highlight">fracción</span></div>
+            <div class="expression-container"><div class="expression" id="expression"></div></div>
+            <div class="answer-section"><div class="answer-label" id="answerLabel">Tu respuesta (fracción):</div>
+                <div class="answer-inputs" id="fractionInputSection"><div class="fraction-input-group"><input type="number" id="numInput" placeholder="num" min="0" max="999"><div class="input-line"></div><input type="number" id="denInput" placeholder="den" min="1" max="999"></div></div>
+                <div class="answer-inputs" id="decimalInputSection" style="display:none;"><div class="decimal-input-wrapper"><input type="text" id="decInput" placeholder="0,000" inputmode="decimal"></div></div>
+                <button class="hint-btn" onclick="showHint()">💡 Pista (-5 pts)</button><div class="hint-text" id="hintText"></div><br><br>
+                <button class="submit-btn" id="submitBtn" onclick="checkAnswer()">▶ VERIFICAR</button>
+            </div>
+        </div>
+    </div>
+    <div class="screen" id="endScreen"><div class="end-screen">
+        <h2>🎉 ¡MISIÓN COMPLETADA!</h2>
+        <div class="stars-container" id="starsContainer"><span class="star" id="star1">⭐</span><span class="star" id="star2">⭐</span><span class="star" id="star3">⭐</span></div>
+        <div class="final-stats"><div class="final-stat"><div class="value" id="finalScore">0</div><div class="label">Puntos</div></div><div class="final-stat"><div class="value" id="finalCorrect">0</div><div class="label">Correctas</div></div><div class="final-stat"><div class="value" id="finalStreak">0</div><div class="label">Mejor racha</div></div><div class="final-stat"><div class="value" id="finalLevel">1</div><div class="label">Nivel</div></div></div>
+        <div id="endBadges" style="margin: 20px 0;"></div>
+        <button class="restart-btn" onclick="restartGame()">🔄 JUGAR DE NUEVO</button>
+    </div></div>
+</div>
+<script>
+let gameState = { difficulty: 'easy', totalQuestions: 10, customTime: 30, currentQuestion: 0, score: 0, streak: 0, bestStreak: 0, correctCount: 0, level: 1, xp: 0, xpToNext: 50, timer: 30, timerInterval: null, maxTime: 30, currentProblem: null, badges: {}, hintUsed: false, answered: false, questions: [] };
+const FRACTIONS_EASY = [{ num: 1, den: 2 }, { num: 1, den: 4 }, { num: 3, den: 4 }, { num: 1, den: 5 }, { num: 2, den: 5 }, { num: 3, den: 5 }, { num: 4, den: 5 }, { num: 1, den: 10 }, { num: 3, den: 10 }, { num: 7, den: 10 }, { num: 9, den: 10 }];
+const FRACTIONS_MEDIUM = [...FRACTIONS_EASY, { num: 1, den: 8 }, { num: 3, den: 8 }, { num: 5, den: 8 }, { num: 7, den: 8 }, { num: 1, den: 20 }, { num: 3, den: 20 }, { num: 7, den: 20 }, { num: 9, den: 20 }, { num: 11, den: 20 }, { num: 13, den: 20 }, { num: 17, den: 20 }, { num: 19, den: 20 }];
+const FRACTIONS_HARD = [...FRACTIONS_MEDIUM, { num: 1, den: 3 }, { num: 2, den: 3 }, { num: 1, den: 6 }, { num: 5, den: 6 }, { num: 3, den: 20 }, { num: 7, den: 20 }, { num: 1, den: 40 }, { num: 3, den: 40 }, { num: 7, den: 40 }, { num: 2, den: 25 }, { num: 4, den: 25 }, { num: 6, den: 25 }, { num: 7, den: 25 }, { num: 8, den: 25 }];
+const DECIMALS_EASY = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.25, 0.5, 0.75];
+const DECIMALS_MEDIUM = [...DECIMALS_EASY, 0.125, 0.375, 0.625, 0.875, 0.05, 0.15, 0.35, 0.45, 0.55, 0.65, 0.85, 0.95];
+const DECIMALS_HARD = [...DECIMALS_MEDIUM, 0.025, 0.075, 0.175, 0.225, 0.275, 0.325, 0.425, 0.475, 0.525, 0.575, 0.675, 0.725, 0.775, 0.825, 0.925, 0.975];
+const OPERATORS = ['+', '−'];
+function getFractions() { return gameState.difficulty === 'easy' ? FRACTIONS_EASY : gameState.difficulty === 'medium' ? FRACTIONS_MEDIUM : FRACTIONS_HARD; }
+function getDecimals() { return gameState.difficulty === 'easy' ? DECIMALS_EASY : gameState.difficulty === 'medium' ? DECIMALS_MEDIUM : DECIMALS_HARD; }
+function gcd(a, b) { a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b)); while (b) { [a, b] = [b, a % b]; } return a; }
+function simplifyFraction(num, den) { if (den === 0) return { num: 0, den: 1 }; const g = gcd(Math.abs(num), Math.abs(den)); let sNum = num / g; let sDen = den / g; if (sDen < 0) { sNum = -sNum; sDen = -sDen; } return { num: sNum, den: sDen }; }
+function decimalToFraction(dec) { const str = dec.toString(); const decimals = str.includes('.') ? str.split('.')[1].length : 0; const denominator = Math.pow(10, decimals); const numerator = Math.round(dec * denominator); return simplifyFraction(numerator, denominator); }
+function fractionToDecimal(num, den) { return parseFloat((num / den).toFixed(6)); }
+function fractionsEqual(n1, d1, n2, d2) { return n1 * d2 === n2 * d1; }
+function generateQuestion() {
+    const fractions = getFractions(); const decimals = getDecimals(); let problem, attempts = 0;
+    do {
+        const useFractionFirst = Math.random() < 0.5; const op = OPERATORS[Math.floor(Math.random() * OPERATORS.length)];
+        const frac = fractions[Math.floor(Math.random() * fractions.length)]; const dec = decimals[Math.floor(Math.random() * decimals.length)];
+        const fracVal = frac.num / frac.den; let result = op === '+' ? fracVal + dec : fracVal - dec;
+        if (!useFractionFirst) result = op === '+' ? dec + fracVal : dec - fracVal;
+        if (result > 0 && result < 20) {
+            const askFraction = Math.random() < 0.5; const resultFrac = decimalToFraction(result);
+            if (gameState.difficulty === 'hard' && resultFrac.den > 100) { attempts++; continue; }
+            problem = { firstIsFraction: useFractionFirst, fraction: frac, decimal: dec, operator: op, resultDecimal: result, resultFraction: resultFrac, askFraction: askFraction }; break;
+        } attempts++;
+    } while (attempts < 100);
+    if (!problem) problem = { firstIsFraction: true, fraction: { num: 1, den: 2 }, decimal: 0.25, operator: '+', resultDecimal: 0.75, resultFraction: { num: 3, den: 4 }, askFraction: true };
+    return problem;
+}
+function generateAllQuestions() { gameState.questions = []; for (let i = 0; i < gameState.totalQuestions; i++) gameState.questions.push(generateQuestion()); }
+function renderExpression(problem) {
+    const expr = document.getElementById('expression'); let html = '';
+    if (problem.firstIsFraction) html += `<div class="fraction-display"><span class="num">${problem.fraction.num}</span><div class="frac-line"></div><span class="den">${problem.fraction.den}</span></div>`;
+    else html += `<span class="decimal-value">${formatDecimal(problem.decimal)}</span>`;
+    html += `<span class="operator">${problem.operator}</span>`;
+    if (problem.firstIsFraction) html += `<span class="decimal-value">${formatDecimal(problem.decimal)}</span>`;
+    else html += `<div class="fraction-display"><span class="num">${problem.fraction.num}</span><div class="frac-line"></div><span class="den">${problem.fraction.den}</span></div>`;
+    html += `<span class="equals-sign">=</span><span class="question-mark">?</span>`; expr.innerHTML = html;
+}
+function formatDecimal(d) { return d.toString().replace('.', ','); }
+function setupAnswerInput(problem) {
+    const fracSection = document.getElementById('fractionInputSection'); const decSection = document.getElementById('decimalInputSection');
+    const instruction = document.getElementById('instruction'); const answerLabel = document.getElementById('answerLabel');
+    if (problem.askFraction) { fracSection.style.display = 'flex'; decSection.style.display = 'none'; instruction.innerHTML = 'Resuelve y expresa tu respuesta en <span class="highlight">fracción simplificada</span>'; answerLabel.textContent = 'Tu respuesta (fracción):'; document.getElementById('numInput').value = ''; document.getElementById('denInput').value = ''; document.getElementById('numInput').focus(); }
+    else { fracSection.style.display = 'none'; decSection.style.display = 'flex'; instruction.innerHTML = 'Resuelve y expresa tu respuesta en <span class="highlight">número decimal</span>'; answerLabel.textContent = 'Tu respuesta (decimal, usa coma):'; document.getElementById('decInput').value = ''; document.getElementById('decInput').focus(); }
+}
+function startTimer() {
+    gameState.maxTime = gameState.customTime; gameState.timer = gameState.maxTime; updateTimerDisplay();
+    if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+    gameState.timerInterval = setInterval(() => { gameState.timer -= 0.1; if (gameState.timer <= 0) { gameState.timer = 0; clearInterval(gameState.timerInterval); handleTimeout(); } updateTimerDisplay(); }, 100);
+}
+function updateTimerDisplay() {
+    const timerEl = document.getElementById('timerValue'); const timerBar = document.getElementById('timerBarFill'); const timerDisplay = document.getElementById('timerDisplay');
+    const pct = (gameState.timer / gameState.maxTime) * 100; timerBar.style.width = pct + '%'; timerEl.textContent = Math.ceil(gameState.timer);
+    timerDisplay.classList.remove('warning', 'danger'); timerBar.classList.remove('warning', 'danger');
+    if (pct <= 20) { timerDisplay.classList.add('danger'); timerBar.classList.add('danger'); } else if (pct <= 40) { timerDisplay.classList.add('warning'); timerBar.classList.add('warning'); }
+}
+function handleTimeout() { if (gameState.answered) return; gameState.answered = true; gameState.streak = 0; showFeedback(false, '⏱️', '¡Tiempo agotado!', 'No te preocupes, ¡sigue intentando!', '', true); updateStats(); }
+function setDifficulty(diff) { gameState.difficulty = diff; document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active')); document.querySelector(`.diff-btn[data-diff="${diff}"]`).classList.add('active'); }
+function setCount(count) { gameState.totalQuestions = count; document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('active')); document.querySelector(`.count-btn[data-count="${count}"]`).classList.add('active'); }
+function startGame() {
+    gameState.currentQuestion = 0; gameState.score = 0; gameState.streak = 0; gameState.bestStreak = 0; gameState.correctCount = 0;
+    gameState.level = 1; gameState.xp = 0; gameState.xpToNext = 50; gameState.badges = {}; gameState.hintUsed = false;
+    gameState.customTime = parseInt(document.getElementById('timeSlider').value) || 30;
+    generateAllQuestions(); resetBadges();
+    document.getElementById('welcomeScreen').classList.remove('active'); document.getElementById('gameScreen').classList.add('active'); document.getElementById('endScreen').classList.remove('active');
+    updateStats(); loadQuestion();
+}
+function loadQuestion() {
+    gameState.currentQuestion++; gameState.answered = false; gameState.hintUsed = false;
+    document.getElementById('hintText').classList.remove('visible'); document.getElementById('submitBtn').disabled = false;
+    if (gameState.currentQuestion > gameState.totalQuestions) { endGame(); return; }
+    const problem = gameState.questions[gameState.currentQuestion - 1]; gameState.currentProblem = problem;
+    document.getElementById('questionNumber').textContent = `MISIÓN #${gameState.currentQuestion}`; document.getElementById('questionCounter').textContent = `${gameState.currentQuestion}/${gameState.totalQuestions}`;
+    renderExpression(problem); setupAnswerInput(problem); startTimer();
+}
+function checkAnswer() {
+    if (gameState.answered) return; gameState.answered = true; if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+    const problem = gameState.currentProblem; let isCorrect = false;
+    if (problem.askFraction) {
+        const numVal = parseInt(document.getElementById('numInput').value); const denVal = parseInt(document.getElementById('denInput').value);
+        if (isNaN(numVal) || isNaN(denVal) || denVal === 0) { showFeedback(false, '❌', 'Respuesta incompleta', 'Ingresa numerador y denominador', '', false); updateStats(); return; }
+        const simp = simplifyFraction(numVal, denVal); isCorrect = fractionsEqual(simp.num, simp.den, problem.resultFraction.num, problem.resultFraction.den);
+    } else {
+        let decStr = document.getElementById('decInput').value.trim(); decStr = decStr.replace(',', '.'); const decVal = parseFloat(decStr);
+        if (isNaN(decVal)) { showFeedback(false, '❌', 'Respuesta inválida', 'Ingresa un número decimal válido', '', false); updateStats(); return; }
+        isCorrect = Math.abs(decVal - problem.resultDecimal) < 0.0001;
+    }
+    if (isCorrect) {
+        const timeBonus = Math.max(0, Math.floor(gameState.timer)); const basePoints = 10; const streakMultiplier = Math.min(gameState.streak + 1, 5);
+        let points = basePoints * streakMultiplier + timeBonus; if (gameState.hintUsed) points = Math.max(points - 5, 1);
+        gameState.score += points; gameState.streak++; gameState.correctCount++; if (gameState.streak > gameState.bestStreak) gameState.bestStreak = gameState.streak;
+        addXP(points); checkBadges();
+        const card = document.getElementById('gameCard'); card.classList.add('correct-flash'); setTimeout(() => card.classList.remove('correct-flash'), 600);
+        if (gameState.streak >= 2) showCombo(gameState.streak);
+        showFeedback(true, '✅', '¡Correcto!', null, points, false);
+    } else {
+        gameState.streak = 0; const card = document.getElementById('gameCard'); card.classList.add('incorrect-flash'); setTimeout(() => card.classList.remove('incorrect-flash'), 600);
+        let correctAnswerText = problem.askFraction ? `${problem.resultFraction.num} / ${problem.resultFraction.den}` : formatDecimal(problem.resultDecimal);
+        showFeedback(false, '❌', '¡Incorrecto!', correctAnswerText, generateExplanation(problem), false);
+    } updateStats();
+}
+function generateExplanation(problem) {
+    let steps = [];
+    const decStr = formatDecimal(problem.decimal);
+    const fracStr = `${problem.fraction.num}/${problem.fraction.den}`;
+    if (problem.askFraction) {
+        const decFrac = decimalToFraction(problem.decimal);
+        steps.push(`1️⃣ Convierte el decimal <strong style="color:var(--neon-green)">${decStr}</strong> a fracción: <strong style="color:var(--neon-yellow)">${decFrac.num}/${decFrac.den}</strong>`);
+        steps.push(`2️⃣ Realiza la operación: <strong style="color:var(--neon-cyan)">${fracStr} ${problem.operator} ${decFrac.num}/${decFrac.den}</strong>`);
+        if (problem.fraction.den !== decFrac.den) {
+            const commonDen = (problem.fraction.den * decFrac.den) / gcd(problem.fraction.den, decFrac.den);
+            const newNum1 = problem.fraction.num * (commonDen / problem.fraction.den);
+            const newNum2 = decFrac.num * (commonDen / decFrac.den);
+            steps.push(`3️⃣ Lleva a común denominador (${commonDen}): <strong style="color:var(--neon-pink)">${newNum1}/${commonDen} ${problem.operator} ${newNum2}/${commonDen}</strong>`);
+            let resNum = problem.operator === '+' ? newNum1 + newNum2 : newNum1 - newNum2;
+            const finalFrac = simplifyFraction(resNum, commonDen);
+            steps.push(`4️⃣ Resultado: <strong style="color:var(--neon-green)">${finalFrac.num}/${finalFrac.den}</strong>`);
+        } else {
+            let resNum = problem.operator === '+' ? problem.fraction.num + decFrac.num : problem.fraction.num - decFrac.num;
+            const finalFrac = simplifyFraction(resNum, problem.fraction.den);
+            steps.push(`3️⃣ Resultado directo: <strong style="color:var(--neon-green)">${finalFrac.num}/${finalFrac.den}</strong>`);
+        }
+    } else {
+        const fracDec = fractionToDecimal(problem.fraction.num, problem.fraction.den).toString().replace('.', ',');
+        steps.push(`1️⃣ Convierte la fracción <strong style="color:var(--neon-cyan)">${fracStr}</strong> a decimal dividiendo: <strong style="color:var(--neon-yellow)">${fracDec}</strong>`);
+        steps.push(`2️⃣ Realiza la operación: <strong style="color:var(--neon-green)">${decStr} ${problem.operator} ${fracDec}</strong>`);
+        let res = problem.firstIsFraction ? (problem.operator === '+' ? problem.fraction.num/problem.fraction.den + problem.decimal : problem.fraction.num/problem.fraction.den - problem.decimal) : (problem.operator === '+' ? problem.decimal + problem.fraction.num/problem.fraction.den : problem.decimal - problem.fraction.num/problem.fraction.den);
+        steps.push(`3️⃣ Resultado: <strong style="color:var(--neon-pink)">${formatDecimal(res)}</strong>`);
+    }
+    return `<div style="margin-bottom:5px; color:var(--neon-cyan); font-weight:bold;">📖 Explicación paso a paso:</div>` + steps.join('<br>');
+}
+function showFeedback(isCorrect, icon, title, detail, explanation, isTimeout) {
+    const overlay = document.getElementById('feedbackOverlay'); const card = document.getElementById('feedbackCard');
+    const iconEl = document.getElementById('feedbackIcon'); const titleEl = document.getElementById('feedbackTitle');
+    const detailEl = document.getElementById('feedbackDetail'); const answerEl = document.getElementById('feedbackAnswer');
+    const pointsEl = document.getElementById('feedbackPoints'); const nextBtn = document.getElementById('nextBtn');
+    const expBox = document.getElementById('explanationBox');
+    card.className = 'feedback-card ' + (isCorrect ? 'correct' : 'incorrect');
+    iconEl.textContent = icon; titleEl.textContent = title;
+    if (detail) { detailEl.textContent = detail; answerEl.textContent = detail; answerEl.style.display = 'block'; } else { detailEl.textContent = ''; answerEl.style.display = 'none'; }
+    if (!isCorrect && !isTimeout && explanation) { expBox.innerHTML = explanation; expBox.style.display = 'block'; } else { expBox.style.display = 'none'; }
+    if (isCorrect && detail === null && !isTimeout) { pointsEl.textContent = `+${explanation} puntos`; pointsEl.style.display = 'block'; } else { pointsEl.style.display = 'none'; }
+    nextBtn.textContent = gameState.currentQuestion >= gameState.totalQuestions ? '🏁 VER RESULTADOS' : 'CONTINUAR ▸'; overlay.classList.add('active');
+}
+function closeFeedback() { document.getElementById('feedbackOverlay').classList.remove('active'); }
+function nextQuestion() { closeFeedback(); loadQuestion(); }
+function showHint() {
+    if (gameState.hintUsed || gameState.answered) return; gameState.hintUsed = true;
+    const problem = gameState.currentProblem; const hintEl = document.getElementById('hintText');
+    if (problem.askFraction) {
+        const decFrac = decimalToFraction(problem.decimal); let hint;
+        if (problem.firstIsFraction) hint = `💡 Convierte ${formatDecimal(problem.decimal)} a fracción (${decFrac.num}/${decFrac.den}) y opera con ${problem.fraction.num}/${problem.fraction.den}`;
+        else hint = `💡 Convierte ${formatDecimal(problem.decimal)} a fracción (${decFrac.num}/${decFrac.den}) y opera con la fracción`; hintEl.textContent = hint;
+    } else {
+        let hint; if (problem.firstIsFraction) hint = `💡 Convierte ${problem.fraction.num}/${problem.fraction.den} a decimal (${fractionToDecimal(problem.fraction.num, problem.fraction.den).toString().replace('.', ',')}) y opera con ${formatDecimal(problem.decimal)}`;
+        else hint = `💡 Convierte la fracción a decimal y opera`; hintEl.textContent = hint;
+    } hintEl.classList.add('visible');
+}
+function addXP(amount) { gameState.xp += amount; while (gameState.xp >= gameState.xpToNext) { gameState.xp -= gameState.xpToNext; gameState.level++; gameState.xpToNext = Math.floor(gameState.xpToNext * 1.3); } }
+function resetBadges() { document.querySelectorAll('.badge').forEach(b => b.classList.remove('unlocked')); }
+function unlockBadge(id) { if (gameState.badges[id]) return; gameState.badges[id] = true; document.getElementById(id).classList.add('unlocked'); }
+function checkBadges() {
+    if (gameState.correctCount === 1) unlockBadge('badge-first'); if (gameState.streak >= 3) unlockBadge('badge-streak3');
+    if (gameState.streak >= 5) unlockBadge('badge-streak5'); if (gameState.currentQuestion >= gameState.totalQuestions && gameState.correctCount === gameState.totalQuestions) unlockBadge('badge-perfect');
+    if (gameState.timer > gameState.customTime * 0.8) unlockBadge('badge-speed'); if (gameState.level >= 5) unlockBadge('badge-master');
+    if (gameState.currentQuestion >= gameState.totalQuestions) unlockBadge('badge-explorer'); if (gameState.score >= 150) unlockBadge('badge-genius');
+}
+function updateStats() {
+    document.getElementById('scoreValue').textContent = gameState.score; document.getElementById('streakValue').textContent = gameState.streak;
+    document.getElementById('levelValue').textContent = gameState.level; document.getElementById('questionCounter').textContent = `${gameState.currentQuestion}/${gameState.totalQuestions}`;
+    document.getElementById('levelText').textContent = `NIVEL ${gameState.level}`; document.getElementById('xpText').textContent = `${gameState.xp} / ${gameState.xpToNext} XP`;
+    document.getElementById('xpFill').style.width = (gameState.xp / gameState.xpToNext * 100) + '%';
+}
+function showCombo(streak) {
+    const comboEl = document.getElementById('comboDisplay'); const messages = { 2: '🔥 DOBLE', 3: '⚡ TRIPLE', 4: '💥 CUÁDRUPLE', 5: '🌟 x5 COMBO!', 6: '🚀 x6 IMparable!', 7: '👑 x7 LEGENDARIO!', 8: '🧠 x8 GENIO!', 9: '💎 x9 DIAMANTE!', 10: '🏆 x10 ¡PERFECTO!' };
+    const msg = streak >= 10 ? messages[10] : messages[streak] || `🔥 x${streak}`; comboEl.textContent = msg; comboEl.className = 'combo-display'; void comboEl.offsetWidth; comboEl.classList.add('show'); setTimeout(() => comboEl.classList.remove('show'), 1200);
+}
+function endGame() {
+    if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+    document.getElementById('gameScreen').classList.remove('active'); document.getElementById('endScreen').classList.add('active');
+    document.getElementById('finalScore').textContent = gameState.score; document.getElementById('finalCorrect').textContent = `${gameState.correctCount}/${gameState.totalQuestions}`;
+    document.getElementById('finalStreak').textContent = gameState.bestStreak; document.getElementById('finalLevel').textContent = gameState.level;
+    const pct = gameState.correctCount / gameState.totalQuestions; const stars = pct >= 0.9 ? 3 : pct >= 0.7 ? 2 : pct >= 0.4 ? 1 : 0;
+    setTimeout(() => { for (let i = 1; i <= stars; i++) setTimeout(() => document.getElementById('star' + i).classList.add('earned'), i * 300); }, 300);
+    const endBadgesEl = document.getElementById('endBadges'); const unlocked = Object.keys(gameState.badges).length;
+    if (unlocked > 0) endBadgesEl.innerHTML = `<p style="color: var(--neon-yellow); font-family: 'Orbitron'; font-size: 0.9em;">🏅 Medallas obtenidas: ${unlocked}</p>`;
+    if (pct >= 0.7) launchConfetti();
+}
+function restartGame() {
+    document.getElementById('endScreen').classList.remove('active'); document.getElementById('welcomeScreen').classList.add('active');
+    for (let i = 1; i <= 3; i++) document.getElementById('star' + i).classList.remove('earned');
+}
+function launchConfetti() {
+    const colors = ['#00f0ff', '#ff00de', '#00ff88', '#ffee00', '#ff6a00'];
+    for (let i = 0; i < 60; i++) { setTimeout(() => {
+        const confetti = document.createElement('div'); confetti.className = 'confetti-piece'; confetti.style.left = Math.random() * 100 + 'vw'; confetti.style.top = '-10px';
+        confetti.style.background = colors[Math.floor(Math.random() * colors.length)]; confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        confetti.style.width = (Math.random() * 8 + 4) + 'px'; confetti.style.height = confetti.style.width; confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+        document.body.appendChild(confetti); const duration = Math.random() * 2000 + 2000; const xDrift = (Math.random() - 0.5) * 200;
+        confetti.animate([{ transform: `translate(0, 0) rotate(0deg)`, opacity: 1 }, { transform: `translate(${xDrift}px, ${window.innerHeight + 50}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }], { duration: duration, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' }).onfinish = () => confetti.remove();
+    }, i * 30); }
+}
+function createParticles() { const bgAnim = document.querySelector('.bg-animation'); for (let i = 0; i < 30; i++) { const particle = document.createElement('div'); particle.className = 'particle'; particle.style.left = Math.random() * 100 + '%'; particle.style.animationDuration = (Math.random() * 10 + 10) + 's'; particle.style.animationDelay = (Math.random() * 15) + 's'; particle.style.width = (Math.random() * 3 + 1) + 'px'; particle.style.height = particle.style.width; bgAnim.appendChild(particle); } }
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter') { if (document.getElementById('feedbackOverlay').classList.contains('active')) nextQuestion(); else if (document.getElementById('gameScreen').classList.contains('active') && !gameState.answered) checkAnswer(); } });
+document.addEventListener('DOMContentLoaded', () => { createParticles(); const decInput = document.getElementById('decInput'); decInput.addEventListener('input', (e) => { let val = e.target.value; if (val.includes('.') && val.includes(',')) e.target.value = val.replace(/\./g, ''); }); });
+</script>
+</body>
+</html>
